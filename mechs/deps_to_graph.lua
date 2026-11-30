@@ -2,7 +2,7 @@
 
 --[[
   Author: Martin Eden
-  Last mod.: 2026-10-19
+  Last mod.: 2026-11-30
 ]]
 
 -- Experimental module
@@ -26,45 +26,44 @@ local tbl_sort = table.sort
 local invert = request('!.table.invert')
 
 return
-  function(Deps)
-    local Labels = { }
+  function(deps)
+    local labels = { }
     do
-      local UsedLabels_Map = { }
+      local used_labels = { }
 
       local add_label =
         function(label)
-          if UsedLabels_Map[label] then return end
-          add_to_list(Labels, label)
-          UsedLabels_Map[label] = true
+          if used_labels[label] then return end
+          add_to_list(labels, label)
+          used_labels[label] = true
         end
 
-      for src_module, ModuleDeps in pairs(Deps) do
+      for src_module, module_deps in pairs(deps) do
         add_label(src_module)
-        for dest_module in pairs(ModuleDeps) do
+        for dest_module in pairs(module_deps) do
           add_label(dest_module)
         end
       end
 
-      tbl_sort(Labels)
+      tbl_sort(labels)
     end
 
-    local IdFromLabel_Map = invert(Labels)
+    local id_from_label = invert(labels)
 
-    local Links = { }
+    local links = { }
     do
-      for src_module, ModuleDeps in pairs(Deps) do
-        local NodeLinks = { }
-        for dest_module in pairs(ModuleDeps) do
-          add_to_list(NodeLinks, IdFromLabel_Map[dest_module])
+      for src_module, module_deps in pairs(deps) do
+        local node_links = { }
+        for dest_module in pairs(module_deps) do
+          add_to_list(node_links, id_from_label[dest_module])
         end
-        Links[IdFromLabel_Map[src_module]] = NodeLinks
+        links[id_from_label[src_module]] = node_links
       end
     end
 
-    return { Labels, Links }
+    return { labels, links }
   end
 
 --[[
-  2026-10-15
-  2026-10-19
+  2026 # #
 ]]
