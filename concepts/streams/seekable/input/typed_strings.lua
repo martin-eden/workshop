@@ -2,7 +2,7 @@
 
 --[[
   Author: Martin Eden
-  Last mod.: 2026-12-03
+  Last mod.: 2026-12-04
 ]]
 
 --[[
@@ -45,7 +45,8 @@ local get_sequence =
   end
 
 local read =
-  function(me)
+  function(me, num_slots)
+    if (num_slots ~= 1) then return end
     local rec = me[2][me[1]]
     if not rec then return end
     local result = rec[1]
@@ -108,4 +109,5 @@ return interface
 --[[
   2026-11-19
   2026-12-03
+  2026-12-04
 ]]
