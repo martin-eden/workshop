@@ -22,66 +22,78 @@ do
   kw =
     function(keyword)
       return
-        function(input)
-          local pos = input:get_position()
-          local token = input:get_sequence()[pos]
-          if
-            token and
-            (token.type == 'word') and
-            (str_lower(token[1]) == keyword)
-          then
-            input:set_position(pos + 1)
-            return true
-          end
-        end
+        {
+          name = 'kw_' .. keyword,
+          [1] =
+            function(input)
+              local pos = input:get_position()
+              local token = input:get_sequence()[pos]
+              if
+                token and
+                (token.type == 'word') and
+                (str_lower(token[1]) == keyword)
+              then
+                input:set_position(pos + 1)
+                return true
+              end
+            end,
+        }
     end
 end
 
-local attr_assignment = { name = 'attr_assignment', id, '=', id }
+local tok =
+  function(syntel)
+    return { name = 'tok_' .. syntel, syntel }
+  end
 
-local attr_list =
+local graph_shell =
   {
-    name = 'attr_list',
-    rep('[', opt(rep(attr_assignment, opt(cho(',', ';')))), ']'),
+    name = 'graph_shell',
+    tok('{'),
+    opt(rep('>statement')),
+    tok('}'),
+  }
+
+local node =
+  cho(
+    { opt(kw('subgraph'), opt(id)), graph_shell },
+    { id, opt({ tok(':'), id, opt(tok(':'), id) }) }
+  )
+
+local attr_assignment = { name = 'attr_assignment', id, tok('='), id }
+
+local attr_shell =
+  {
+    name = 'attr_shell',
+    rep(
+      tok('['),
+      opt(rep(attr_assignment, opt(cho(tok(','), tok(';'))))),
+      tok(']')
+    ),
+  }
+
+local chain =
+  {
+    list(node, cho(tok('->'), tok('--'))),
+    opt(attr_shell),
   }
 
 local attr_stmt =
   {
-    name = 'attr_stmt',
     cho(kw('graph'), kw('node'), kw('edge')),
-    attr_list,
+    attr_shell,
   }
 
-local graph_shell =
-  { '{', '>statements', '}' }
-
-local node =
-  cho(
-    { name = 'subgraph', opt(kw('subgraph'), opt(id)), graph_shell },
-    { name = 'node', id, opt({ ':', id, opt(':', id) }) }
-  )
-
-local chain =
+local statement =
   {
-    name = 'chain',
-    list(node, cho('->', '--')),
-    opt(attr_list),
+    name = 'statement',
+    inner_name = 'statement',
+    cho(attr_assignment, attr_stmt, chain),
+    opt(tok(';')),
   }
-
-local statements
-do
-  local statement = cho(attr_assignment, attr_stmt, chain)
-  statements =
-    {
-      name = 'statements',
-      inner_name = 'statements',
-      opt(rep(statement, opt(';'))),
-    }
-end
 
 local grammar =
   {
-    name = 'graph',
     opt(kw('strict')),
     { name = 'graph_type', cho(kw('graph'), kw('digraph')) },
     opt(id),
@@ -90,7 +102,7 @@ local grammar =
 
 do
   local link = request('!.mechs.processor.link')
-  link(grammar, { statements = statements })
+  link(grammar, { statement = statement })
 end
 
 do
