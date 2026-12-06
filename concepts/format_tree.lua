@@ -2,7 +2,7 @@
 
 --[[
   Author: Martin Eden
-  Last mod.: 2026-11-09
+  Last mod.: 2026-12-06
 ]]
 
 --[[
@@ -94,6 +94,7 @@ do
       printer:dec_indent()
       printer:request_clean_line()
       render_string(postfix, printer)
+      printer:request_clean_line()
     end
 
   render_ghost_variative =
