@@ -2,7 +2,7 @@
 
 --[[
   Author: Martin Eden
-  Last mod.: 2026-12-04
+  Last mod.: 2026-12-06
 ]]
 
 local handy = request('!.mechs.processor.handy')
@@ -23,7 +23,7 @@ do
     function(keyword)
       return
         {
-          name = 'kw_' .. keyword,
+          name = 'keyword',
           [1] =
             function(input)
               local pos = input:get_position()
@@ -43,7 +43,7 @@ end
 
 local tok =
   function(syntel)
-    return { name = 'tok_' .. syntel, syntel }
+    return { name = 'token', syntel }
   end
 
 local graph_shell =
