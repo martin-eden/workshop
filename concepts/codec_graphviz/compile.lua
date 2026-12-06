@@ -5,16 +5,6 @@
   Last mod.: 2026-12-06
 ]]
 
-local add_to_list = request('!.concepts.list.add_item')
-
-local type_handlers =
-  {
-    ['id'] =
-      function(node, result)
-        add_to_list(result, node[1])
-      end,
-  }
-
 local stack = { }
 
 local stack_add =
@@ -32,17 +22,49 @@ local stack_remove =
     stack[#stack] = nil
   end
 
+local group_types
+do
+  group_types =
+    { 'statement', 'attr_assignment', 'attr_shell', 'graph_shell' }
+  local map_values = request('!.table.map_values')
+  group_types = map_values(group_types)
+end
+
+local add_to_list = request('!.concepts.list.add_item')
+
+local result = { }
+
+local group_start =
+  function()
+    stack_add(result)
+    result = { }
+  end
+
+local group_end =
+  function()
+    local inner_result = result
+    result = stack_get()
+    stack_remove()
+    add_to_list(result, inner_result)
+  end
+
+local default_handler =
+  function(node)
+    if (#node == 1) and is_string(node[1]) then
+      add_to_list(result, node[1])
+    end
+  end
+
 local str_lower = string.lower
 
 local traverse = request('!.mechs.graph.dfs')
 
 local t2s = request('!.concepts.format_tree')
-local t2s = request('!.convert.table_to_str')
+-- local t2s = request('!.convert.table_to_str')
 
 return
   function(ast)
     print(t2s(ast))
-    local result = { }
 
     local at_visit =
       function(node)
@@ -54,17 +76,28 @@ return
           add_to_list(result, node[1])
         elseif (node_type == 'keyword') then
           add_to_list(result, str_lower(node[1]))
+        elseif group_types[node_type] then
+          group_start()
         else
-          handler = type_handlers[node_type]
+          handler = default_handler
         end
         if not handler then return end
 
-        handler(node, result)
+        handler(node)
       end
 
-    local at_exit = function(node) end
+    local at_exit =
+      function(node)
+        local node_type = node.type
+        if not node_type then return end
+
+        if group_types[node_type] then
+          group_end()
+        end
+      end
 
     stack = { }
+    result = { }
 
     traverse(
       ast, { handle_discovery = at_visit, handle_leave = at_exit }

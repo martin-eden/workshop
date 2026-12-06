@@ -95,7 +95,7 @@ local statement =
 local grammar =
   {
     opt(kw('strict')),
-    { name = 'graph_type', cho(kw('graph'), kw('digraph')) },
+    cho(kw('graph'), kw('digraph')),
     opt(id),
     graph_shell,
   }
