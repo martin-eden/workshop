@@ -2,7 +2,7 @@
 
 --[[
   Author: Martin Eden
-  Last mod.: 2026-12-06
+  Last mod.: 2026-12-08
 ]]
 
 local handy = request('!.mechs.processor.handy')
@@ -78,17 +78,18 @@ local chain =
     opt(attr_shell),
   }
 
-local attr_stmt =
-  {
-    cho(kw('graph'), kw('node'), kw('edge')),
-    attr_shell,
-  }
-
 local statement =
   {
     name = 'statement',
     inner_name = 'statement',
-    cho(attr_assignment, attr_stmt, chain),
+    cho(
+      attr_assignment,
+      {
+        cho(kw('graph'), kw('node'), kw('edge')),
+        attr_shell,
+      },
+      chain
+    ),
     opt(tok(';')),
   }
 
