@@ -2,7 +2,7 @@
 
 --[[
   Author: Martin Eden
-  Last mod.: 2026-12-06
+  Last mod.: 2026-12-08
 ]]
 
 --[[
@@ -12,22 +12,19 @@
 
     String item tried to be rendered two ways:
 
-      * current_line « » item
-      *
-        current_line
+      * current_line space item
+      * current_line newline
         item
 
     Group item tried to be rendered three ways:
 
-      * current_line « » «(» « » render(item) « » «)»
-      *
-        current_line
-        «(» « » render(item) « » «)»
-      *
-        current_line
-        «(»
-        « » « » render(item)
-        «)»
+      * current_line space [ starter space ] render(item) [ space ender ]
+      * current_line newline
+        [ starter space ] render(item) [ space ender ]
+      * current_line newline
+        [ starter ] newline
+        space space render(item) newline
+        [ ender ]
 
     Fallback is the last way.
 ]]
@@ -36,12 +33,12 @@
   Input
 
     1 [t] -- strings tree
+      starter [?s] -- group opener
+      ender [?s] -- group ender
     2 [?t] -- options
       margin [?i] -- max line width
 ]]
 
-local prefix = '('
-local postfix = ')'
 local separator = ' '
 
 local margin
@@ -57,6 +54,7 @@ local try =
 
 local render_string =
   function(str, printer)
+    if not str then return end
     if not printer:on_clean_line() then
       printer:add_to_curline(separator)
     end
@@ -77,9 +75,16 @@ do
     end
   render_shell_oneline =
     function(list, printer)
-      render_string(prefix, printer)
+      local prefix = list.starter
+      local postfix = list.ender
+      local has_bounds = prefix and postfix
+      if has_bounds then
+        render_string(prefix, printer)
+      end
       render_ghost_oneline(list, printer)
-      render_string(postfix, printer)
+      if has_bounds then
+        render_string(postfix, printer)
+      end
     end
 end
 
@@ -87,14 +92,21 @@ local render_ghost_variative
 do
   local render_shell_multiliine =
     function(list, printer)
-      render_string(prefix, printer)
-      printer:inc_indent()
+      local prefix = list.starter
+      local postfix = list.ender
+      local has_bounds = prefix and postfix
+      if has_bounds then
+        render_string(prefix, printer)
+        printer:inc_indent()
+      end
       printer:request_clean_line()
       render_ghost_variative(list, printer)
-      printer:dec_indent()
       printer:request_clean_line()
-      render_string(postfix, printer)
-      printer:request_clean_line()
+      if has_bounds then
+        printer:dec_indent()
+        render_string(postfix, printer)
+        printer:request_clean_line()
+      end
     end
 
   render_ghost_variative =
@@ -136,4 +148,5 @@ return
 --[[
   2026-11-06
   2026-11-09
+  2026-12-08
 ]]
