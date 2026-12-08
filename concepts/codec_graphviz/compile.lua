@@ -25,7 +25,7 @@ local stack_remove =
 local group_types
 do
   group_types =
-    { 'statement', 'attr_assignment', 'attr_shell', 'graph_shell' }
+    { 'statement', 'attr_assignment', 'attr_shells', 'graph_shell' }
   local map_values = request('!.table.map_values')
   group_types = map_values(group_types)
 end
@@ -65,12 +65,18 @@ return
         local node_type = node.type
         if not node_type then return end
 
-        if (node_type == 'token') then
-          add_to_list(result, node[1])
-        elseif (node_type == 'keyword') then
+        if (node_type == 'keyword') then
           add_to_list(result, str_lower(node[1]))
-        elseif group_types[node_type] then
+          return
+        end
+
+        if group_types[node_type] then
           group_start()
+          if (node_type == 'graph_shell') then
+            result.starter = '{'
+          elseif (node_type == 'attr_shells') then
+            result.starter = '['
+          end
         else
           if (#node == 1) and is_string(node[1]) then
             add_to_list(result, node[1])
@@ -82,9 +88,16 @@ return
       function(node)
         local node_type = node.type
         if not node_type then return end
-        if group_types[node_type] then
-          group_end()
+        if not group_types[node_type] then return end
+
+        if (node_type == 'statement') then
+          add_to_list(result, ';')
+        elseif (node_type == 'graph_shell') then
+          result.ender = '}'
+        elseif (node_type == 'attr_shells') then
+          result.ender = ']'
         end
+        group_end()
       end
 
     stack = { }
