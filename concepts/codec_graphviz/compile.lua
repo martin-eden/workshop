@@ -2,7 +2,7 @@
 
 --[[
   Author: Martin Eden
-  Last mod.: 2026-12-06
+  Last mod.: 2026-12-08
 ]]
 
 local stack = { }
@@ -48,13 +48,6 @@ local group_end =
     add_to_list(result, inner_result)
   end
 
-local default_handler =
-  function(node)
-    if (#node == 1) and is_string(node[1]) then
-      add_to_list(result, node[1])
-    end
-  end
-
 local str_lower = string.lower
 
 local traverse = request('!.mechs.graph.dfs')
@@ -72,7 +65,6 @@ return
         local node_type = node.type
         if not node_type then return end
 
-        local handler
         if (node_type == 'token') then
           add_to_list(result, node[1])
         elseif (node_type == 'keyword') then
@@ -80,11 +72,10 @@ return
         elseif group_types[node_type] then
           group_start()
         else
-          handler = default_handler
+          if (#node == 1) and is_string(node[1]) then
+            add_to_list(result, node[1])
+          end
         end
-        if not handler then return end
-
-        handler(node)
       end
 
     local at_exit =

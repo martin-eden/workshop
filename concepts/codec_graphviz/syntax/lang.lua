@@ -15,67 +15,41 @@ local tokens_accessor = request('tokens_accessor')
 
 local id = { name = 'id', tokens_accessor.is_word }
 
-local kw
-do
-  -- Some internals-touching stuff to match keywords case-insensitive
-  local str_lower = string.lower
-  kw =
-    function(keyword)
-      return
-        {
-          name = 'keyword',
-          [1] =
-            function(input)
-              local pos = input:get_position()
-              local token = input:get_sequence()[pos]
-              if
-                token and
-                (token.type == 'word') and
-                (str_lower(token[1]) == keyword)
-              then
-                input:set_position(pos + 1)
-                return true
-              end
-            end,
-        }
-    end
-end
-
-local tok =
-  function(syntel)
-    return { name = 'token', syntel }
+local kw =
+  function(keyword)
+    return { name = 'keyword', keyword }
   end
 
 local graph_shell =
   {
     name = 'graph_shell',
-    tok('{'),
+    '{',
     opt(rep('>statement')),
-    tok('}'),
-  }
+    '}',
+   }
 
 local node =
   cho(
     { opt(kw('subgraph'), opt(id)), graph_shell },
-    { id, opt({ tok(':'), id, opt(tok(':'), id) }) }
+    { id, opt({ ':', id, opt(':', id) }) }
   )
 
-local attr_assignment = { name = 'attr_assignment', id, tok('='), id }
+local attr_assignment = { name = 'attr_assignment', id, '=', id }
 
-local attr_shell =
+local attr_shells =
   {
-    name = 'attr_shell',
+    name = 'attr_shells',
     rep(
-      tok('['),
-      opt(rep(attr_assignment, opt(cho(tok(','), tok(';'))))),
-      tok(']')
+      '[',
+      opt(rep(attr_assignment, opt(cho(',', ';')))),
+      ']'
     ),
   }
 
 local chain =
   {
-    list(node, cho(tok('->'), tok('--'))),
-    opt(attr_shell),
+    list(node, cho('->', '--')),
+    opt(attr_shells),
   }
 
 local statement =
@@ -84,17 +58,15 @@ local statement =
     inner_name = 'statement',
     cho(
       attr_assignment,
-      {
-        cho(kw('graph'), kw('node'), kw('edge')),
-        attr_shell,
-      },
+      { cho(kw('graph'), kw('node'), kw('edge')), attr_shells },
       chain
     ),
-    opt(tok(';')),
+    opt(';'),
   }
 
 local grammar =
   {
+    name = 'graphviz',
     opt(kw('strict')),
     cho(kw('graph'), kw('digraph')),
     opt(id),
