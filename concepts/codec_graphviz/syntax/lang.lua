@@ -30,8 +30,8 @@ local graph_shell =
 
 local node =
   cho(
-    { opt(kw('subgraph'), opt(id)), graph_shell },
-    { id, opt({ ':', id, opt(':', id) }) }
+    { name = 'node_subgraph', opt(kw('subgraph'), opt(id)), graph_shell },
+    { name = 'node_id', id, opt({ ':', id, opt(':', id) }) }
   )
 
 local attr_assignment = { name = 'attr_assignment', id, '=', id }
@@ -48,7 +48,7 @@ local attr_shells =
 
 local chain =
   {
-    list(node, cho('->', '--')),
+    { name = 'chain', list(node, cho('->', '--')), },
     opt(attr_shells),
   }
 
