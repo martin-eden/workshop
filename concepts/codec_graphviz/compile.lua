@@ -59,8 +59,9 @@ local str_lower = string.lower
 
 local traverse = request('!.mechs.graph.dfs')
 
-local t2s = request('!.concepts.format_tree')
--- local t2s = request('!.convert.table_to_str')
+local t2s = request('!.convert.table_to_str')
+local format_list = request('!.concepts.format_list')
+local format_tree = request('!.concepts.format_tree')
 
 return
   function(ast)
@@ -90,7 +91,6 @@ return
       function(node)
         local node_type = node.type
         if not node_type then return end
-
         if group_types[node_type] then
           group_end()
         end
@@ -103,7 +103,21 @@ return
       ast, { handle_discovery = at_visit, handle_leave = at_exit }
     )
 
-    return t2s(result)
+    print(t2s(result))
+
+    --[[
+    return
+      format_list(
+        result,
+        {
+          margin = 20,
+          openers = { '{', '[' },
+          enders = { '}', ']' },
+          separators = { ';', ',', '=' },
+        }
+      )
+    --]]
+    return format_tree(result)
   end
 
 --[[
