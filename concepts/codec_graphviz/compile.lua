@@ -2,7 +2,7 @@
 
 --[[
   Author: Martin Eden
-  Last mod.: 2026-12-08
+  Last mod.: 2026-12-10
 ]]
 
 local stack = { }
@@ -56,17 +56,35 @@ local group_end =
     add_to_list(result, inner_result)
   end
 
+-- local t2s = request('!.convert.table_to_str')
 local str_lower = string.lower
-
+local format_settings =
+  {
+    ['graph_shell'] =
+      {
+        starter = '{',
+        ender = '}',
+        separator = { str = ';', glue = true, may_hang = true },
+      },
+    ['attr_shells'] =
+      {
+        starter = '[',
+        ender = ']',
+        separator = { str = ',', glue = true, may_hang = true },
+      },
+    ['chain'] =
+      { separator = { str = '->', glue = false, may_hang = false } },
+    ['node_id'] =
+      { separator = { str = ':', glue = false, may_hang = false } },
+    ['attr_assignment'] =
+      { separator = { str = '=', glue = false, may_hang = false } },
+  }
 local traverse = request('!.mechs.graph.dfs')
-
-local t2s = request('!.convert.table_to_str')
-local format_list = request('!.concepts.format_list')
 local format_tree = request('!.concepts.format_tree')
 
 return
   function(ast)
-    print(t2s(ast))
+    -- print(t2s(ast))
 
     local at_visit =
       function(node)
@@ -80,11 +98,7 @@ return
 
         if group_types[node_type] then
           group_start()
-          if (node_type == 'graph_shell') then
-            result.starter = '{'
-          elseif (node_type == 'attr_shells') then
-            result.starter = '['
-          end
+          result.options = format_settings[node_type]
         else
           if (#node == 1) and is_string(node[1]) then
             add_to_list(result, node[1])
@@ -100,25 +114,6 @@ return
           local node_type = node.type
           if not node_type then return end
           if not group_types[node_type] then return end
-
-          if (node_type == 'statement') then
-            add_to_list(result, ';')
-          elseif (node_type == 'attr_assignment') then
-            tbl_insert(result, 2, '=')
-            add_to_list(result, ',')
-          elseif (node_type == 'chain') then
-            for i = #result, 2, -1 do
-              tbl_insert(result, i, '->')
-            end
-          elseif (node_type == 'node_id') then
-            for i = #result, 2, -1 do
-              tbl_insert(result, i, ':')
-            end
-          elseif (node_type == 'graph_shell') then
-            result.ender = '}'
-          elseif (node_type == 'attr_shells') then
-            result.ender = ']'
-          end
           group_end()
         end
     end
@@ -130,21 +125,9 @@ return
       ast, { handle_discovery = at_visit, handle_leave = at_exit }
     )
 
-    print(t2s(result))
+    -- print(t2s(result))
 
-    --[[
-    return
-      format_list(
-        result,
-        {
-          margin = 20,
-          openers = { '{', '[' },
-          enders = { '}', ']' },
-          separators = { ';', ',', '=' },
-        }
-      )
-    --]]
-    return format_tree(result, { margin = 30 })
+    return format_tree(result, { margin = 50 })
   end
 
 --[[
