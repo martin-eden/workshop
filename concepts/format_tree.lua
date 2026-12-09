@@ -2,31 +2,7 @@
 
 --[[
   Author: Martin Eden
-  Last mod.: 2026-12-08
-]]
-
---[[
-  Contract
-
-    Group is list. Item is string or group.
-
-    String item tried to be rendered two ways:
-
-      * current_line space item
-      * current_line newline
-        item
-
-    Group item tried to be rendered three ways:
-
-      * current_line space [ starter space ] render(item) [ space ender ]
-      * current_line newline
-        [ starter space ] render(item) [ space ender ]
-      * current_line newline
-        [ starter ] newline
-        space space render(item) newline
-        [ ender ]
-
-    Fallback is the last way.
+  Last mod.: 2026-12-09
 ]]
 
 --[[
@@ -35,11 +11,56 @@
     1 [t] -- strings tree
       starter [?s] -- group opener
       ender [?s] -- group ender
+      separator [?s] -- items separator
+      0+ [s/t] -- item
     2 [?t] -- options
       margin [?i] -- max line width
 ]]
 
-local separator = ' '
+--[[
+  Contract
+
+    It's hard to write readably in generic form. We'll use examples.
+
+    We assume ( , ) as starter, separator and ender.
+    Next are formatted text transitions by decreasing margin length.
+
+    * a, ( a, ( a, a ), a ), a
+    * a,
+      ( a, ( a, a ), a ),
+      a,
+    * a,
+      (
+        a, ( a, a ), a
+      ),
+      a,
+    * a,
+      (
+        a,
+        ( a, a ),
+        a,
+      ),
+      a,
+    * a,
+      (
+        a,
+        (
+          a, a,
+        ),
+        a,
+      ),
+      a,
+    * a,
+      (
+        a,
+        (
+          a,
+          a,
+        ),
+        a,
+      ),
+      a,
+]]
 
 local margin
 
@@ -56,32 +77,48 @@ local render_string =
   function(str, printer)
     if not str then return end
     if not printer:on_clean_line() then
-      printer:add_to_curline(separator)
+      printer:add_to_curline(' ')
     end
     printer:add_to_curline(str)
   end
 
+local render_ghost_oneline
 local render_shell_oneline
 do
-  local render_ghost_oneline =
-    function(list, printer)
-      for _, item in ipairs(list) do
-        if is_string(item) then
-          render_string(item, printer)
-        elseif is_table(item) then
-          render_shell_oneline(item, printer)
-        end
+  render_ghost_oneline =
+    function(item, printer)
+      if is_string(item) then
+        render_string(item, printer)
+      elseif is_table(item) then
+        render_shell_oneline(item, printer)
       end
     end
+
   render_shell_oneline =
     function(list, printer)
-      local prefix = list.starter
-      local postfix = list.ender
+      local prefix = list.options and list.options.starter
+      local postfix = list.options and list.options.ender
       local has_bounds = prefix and postfix
+      local sep_str
+      local glue_sep
+      do
+        local separator = list.options and list.options.separator
+        sep_str = separator and separator.str
+        glue_sep = separator and separator.glue
+      end
+
       if has_bounds then
         render_string(prefix, printer)
       end
-      render_ghost_oneline(list, printer)
+      for idx, item in ipairs(list) do
+        if (idx > 1) and sep_str then
+          if not glue_sep then
+            printer:add_to_textline(' ')
+          end
+          printer:add_to_textline(sep_str)
+        end
+        render_ghost_oneline(item, printer)
+      end
       if has_bounds then
         render_string(postfix, printer)
       end
@@ -89,42 +126,64 @@ do
 end
 
 local render_ghost_variative
+local render_shell_variative
 do
-  local render_shell_multiliine =
+  render_ghost_variative =
+    function(item, printer)
+      if is_string(item) then
+        if not try(render_ghost_oneline, item, printer) then
+          printer:request_clean_line()
+          render_ghost_oneline(item, printer)
+        end
+      elseif is_table(item) then
+        if not try(render_shell_oneline, item, printer) then
+          printer:request_clean_line()
+          if not try(render_shell_oneline, item, printer) then
+            render_shell_variative(item, printer)
+          end
+        end
+      end
+    end
+
+  render_shell_variative =
     function(list, printer)
-      local prefix = list.starter
-      local postfix = list.ender
+      local prefix = list.options and list.options.starter
+      local postfix = list.options and list.options.ender
       local has_bounds = prefix and postfix
+      local sep_str
+      local glue_sep
+      local sep_may_hang
+      do
+        local separator = list.options and list.options.separator
+        if separator then
+          sep_str = separator.str
+          glue_sep = separator.glue
+          sep_may_hang = separator.may_hang
+        end
+      end
+
       if has_bounds then
+        printer:request_clean_line()
         render_string(prefix, printer)
         printer:inc_indent()
       end
       printer:request_clean_line()
-      render_ghost_variative(list, printer)
-      printer:request_clean_line()
-      if has_bounds then
-        printer:dec_indent()
-        render_string(postfix, printer)
-        printer:request_clean_line()
-      end
-    end
-
-  render_ghost_variative =
-    function(list, printer)
-      for _, item in ipairs(list) do
-        if is_string(item) then
-          if not try(render_string, item, printer) then
-            printer:request_clean_line()
-            render_string(item, printer)
-          end
-        elseif is_table(item) then
-          if not try(render_shell_oneline, item, printer) then
-            printer:request_clean_line()
-            if not try(render_shell_oneline, item, printer) then
-              render_shell_multiliine(item, printer)
+      for idx, item in ipairs(list) do
+        render_ghost_variative(item, printer)
+        if sep_str then
+          if (idx < #list) or sep_may_hang then
+            if not glue_sep then
+              printer:add_to_textline(' ')
             end
+            printer:add_to_textline(sep_str)
           end
         end
+      end
+      if has_bounds then
+        printer:dec_indent()
+        printer:request_clean_line()
+        render_string(postfix, printer)
+        printer:request_clean_line()
       end
     end
 end
@@ -134,8 +193,7 @@ local text_block = request('!.concepts.text_block')
 
 return
   function(tree, options)
-    options = options or { }
-    margin = options.margin or default_margin
+    margin = options and options.margin or default_margin
     local printer = text_block.create('  ')
 
     render_ghost_variative(tree, printer)
@@ -149,4 +207,6 @@ return
   2026-11-06
   2026-11-09
   2026-12-08
+  2026-12-09
+  2026-12-10
 ]]
