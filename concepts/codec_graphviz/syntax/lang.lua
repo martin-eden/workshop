@@ -36,9 +36,9 @@ local node =
 
 local attr_assignment = { name = 'attr_assignment', id, '=', id }
 
-local attr_shells =
+local attr_shell =
   {
-    name = 'attr_shells',
+    name = 'attr_shell',
     rep(
       '[',
       opt(rep(attr_assignment, opt(cho(',', ';')))),
@@ -48,8 +48,8 @@ local attr_shells =
 
 local chain =
   {
-    { name = 'chain', list(node, cho('->', '--')), },
-    opt(attr_shells),
+    { name = 'chain', list(node, cho('->', '--')) },
+    opt(attr_shell),
   }
 
 local statement =
@@ -58,7 +58,7 @@ local statement =
     inner_name = 'statement',
     cho(
       attr_assignment,
-      { cho(kw('graph'), kw('node'), kw('edge')), attr_shells },
+      { cho(kw('graph'), kw('node'), kw('edge')), attr_shell },
       chain
     ),
     opt(';'),

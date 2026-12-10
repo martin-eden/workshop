@@ -28,7 +28,7 @@ do
     {
       'statement',
       'attr_assignment',
-      'attr_shells',
+      'attr_shell',
       'graph_shell',
       'chain',
       'node_subgraph',
@@ -66,7 +66,7 @@ local format_settings =
         ender = '}',
         separator = { str = ';', glue = true, may_hang = true },
       },
-    ['attr_shells'] =
+    ['attr_shell'] =
       {
         starter = '[',
         ender = ']',
