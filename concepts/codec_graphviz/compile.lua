@@ -58,7 +58,6 @@ local group_end =
 
 -- local t2s = request('!.convert.table_to_str')
 local merge_attrs = request('merge_attrs')
-local str_lower = string.lower
 local format_settings =
   {
     ['graph_shell'] =
@@ -103,11 +102,6 @@ return
         local node_type = node.type
         if not node_type then return end
 
-        if (node_type == 'keyword') then
-          add_to_list(result, str_lower(node[1]))
-          return
-        end
-
         if group_types[node_type] then
           group_start()
           result.options = format_settings[node_type]
@@ -133,13 +127,29 @@ return
     stack = { }
     result = { }
 
+    local edge_settings
+    do
+      local is_directed
+      do
+        local idx = 1
+        if (ast[idx][1] == 'strict') then idx = idx + 1 end
+        is_directed = (ast[idx][1] == 'digraph')
+      end
+      if is_directed then
+        edge_str = '->'
+      else
+        edge_str = '--'
+      end
+    end
+    format_settings['chain'].separator.str = edge_str
+
     traverse(
       ast, { handle_discovery = at_visit, handle_leave = at_exit }
     )
 
     -- print(t2s(result))
 
-    return format_tree(result, { margin = 50 })
+    return format_tree(result, { margin = 30 })
   end
 
 --[[
