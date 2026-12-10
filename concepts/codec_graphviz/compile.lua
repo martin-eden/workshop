@@ -57,6 +57,7 @@ local group_end =
   end
 
 -- local t2s = request('!.convert.table_to_str')
+local merge_attrs = request('merge_attrs')
 local str_lower = string.lower
 local format_settings =
   {
@@ -84,7 +85,18 @@ local format_tree = request('!.concepts.format_tree')
 
 return
   function(ast)
+    --[[
+      Here we are receiving syntax tree (subtrees have .type) and
+      creating another tree for format_tree() (subtrees contain
+      what needs to be indented).
+
+      Graphviz allows you to define attributes as separate lists:
+      "[a1 = v1] [a2 = v2]". We want to merge it to one list:
+      "[a1 = v1, a2 = v2]".
+    ]]
     -- print(t2s(ast))
+
+    merge_attrs(ast)
 
     local at_visit =
       function(node)
