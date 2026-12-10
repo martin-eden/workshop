@@ -2,16 +2,20 @@
 
 --[[
   Author: Martin Eden
-  Last mod.: 2026-12-09
+  Last mod.: 2026-12-10
 ]]
 
 --[[
   Input
 
     1 [t] -- strings tree
-      starter [?s] -- group opener
-      ender [?s] -- group ender
-      separator [?s] -- items separator
+      options [?t] -- formatting settinng for this list
+        starter [?s] -- group opener
+        ender [?s] -- group ender
+        separator [?t] -- items separator
+          str [s] -- separator string
+          glue [b] -- add to last string without adding space?
+          may_hang [b] -- may be present after last item?
       0+ [s/t] -- item
     2 [?t] -- options
       margin [?i] -- max line width
@@ -22,7 +26,9 @@
 
     It's hard to write readably in generic form. We'll use examples.
 
-    We assume ( , ) as starter, separator and ender.
+    We assume "(" as starter, ")" as ender,
+    ( str:"," glue:true may_hang:true ) as separator.
+
     Next are formatted text transitions by decreasing margin length.
 
     * a, ( a, ( a, a ), a ), a
@@ -204,9 +210,5 @@ return
   end
 
 --[[
-  2026-11-06
-  2026-11-09
-  2026-12-08
-  2026-12-09
-  2026-12-10
+  2026 # # # # #
 ]]
