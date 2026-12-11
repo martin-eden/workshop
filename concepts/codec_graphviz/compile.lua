@@ -65,12 +65,14 @@ local format_settings =
         starter = '{',
         ender = '}',
         separator = { str = ';', glue = true, may_hang = true },
+        do_not_wrap = true,
       },
     ['attr_shell'] =
       {
         starter = '[',
         ender = ']',
         separator = { str = ',', glue = true, may_hang = true },
+        do_not_wrap = true,
       },
     ['chain'] =
       { separator = { str = '->', glue = false, may_hang = false } },
