@@ -85,7 +85,7 @@ local traverse = request('!.mechs.graph.dfs')
 local format_tree = request('!.concepts.format_tree')
 
 return
-  function(ast)
+  function(ast, margin)
     --[[
       Here we are receiving syntax tree (subtrees have .type) and
       creating another tree for format_tree() (subtrees contain
@@ -151,7 +151,7 @@ return
 
     -- print(t2s(result))
 
-    return format_tree(result, { margin = 30 })
+    return format_tree(result, { margin = margin })
   end
 
 --[[
