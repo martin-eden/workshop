@@ -147,6 +147,7 @@ do
           printer:request_clean_line()
           if not try(render_shell_oneline, item, printer) then
             render_shell_variative(item, printer)
+            printer:request_clean_line()
           end
         end
       end
