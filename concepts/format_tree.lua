@@ -2,7 +2,7 @@
 
 --[[
   Author: Martin Eden
-  Last mod.: 2026-12-10
+  Last mod.: 2026-12-11
 ]]
 
 --[[
@@ -16,6 +16,7 @@
           str [s] -- separator string
           glue [b] -- add to last string without adding space?
           may_hang [b] -- may be present after last item?
+        do_not_wrap [b] -- don't wrap, expand
       0+ [s/t] -- item
     2 [?t] -- options
       margin [?i] -- max line width
@@ -156,6 +157,7 @@ do
       local prefix = list.options and list.options.starter
       local postfix = list.options and list.options.ender
       local has_bounds = prefix and postfix
+      local do_not_wrap = list.options and list.options.do_not_wrap
       local sep_str
       local glue_sep
       local sep_may_hang
@@ -175,6 +177,9 @@ do
       end
       printer:request_clean_line()
       for idx, item in ipairs(list) do
+        if do_not_wrap then
+          printer:request_clean_line()
+        end
         render_ghost_variative(item, printer)
         if sep_str then
           if (idx < #list) or sep_may_hang then
