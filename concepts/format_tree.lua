@@ -181,6 +181,9 @@ do
         if do_not_wrap then
           printer:request_clean_line()
         end
+        if (idx == 2) and not has_bounds then
+          printer:inc_indent()
+        end
         render_ghost_variative(item, printer)
         if sep_str then
           if (idx < #list) or sep_may_hang then
@@ -190,6 +193,9 @@ do
             printer:add_to_textline(sep_str)
           end
         end
+      end
+      if not has_bounds and (#list > 1) then
+        printer:dec_indent()
       end
       if has_bounds then
         printer:dec_indent()
