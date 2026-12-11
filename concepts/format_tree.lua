@@ -167,7 +167,7 @@ do
         if separator then
           sep_str = separator.str
           glue_sep = separator.glue
-          sep_may_hang = separator.may_hang
+          sep_may_hang = separator.may_hang and has_bounds
         end
       end
 
