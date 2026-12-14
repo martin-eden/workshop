@@ -2,7 +2,7 @@
 
 --[[
   Author: Martin Eden
-  Last mod.: 2026-10-22
+  Last mod.: 2026-12-14
 ]]
 
 --[[
@@ -62,7 +62,15 @@ local determine_fixed_quote_char =
 
 local get_chars_count = request('!.string.get_chars_count')
 local quote_variable = request('quote_string.intact')
-local quote_char_func = request('quote_string.quote_char')
+local quote_char_func
+do
+  local str_byte = string.byte
+  local str_format = string.format
+  quote_char_func =
+    function(char)
+      return str_format([[\%03d]], str_byte(char))
+    end
+end
 local str_gsub = string.gsub
 
 return
