@@ -2,7 +2,7 @@
 
 --[[
   Author: Martin Eden
-  Last mod.: 2026-09-24
+  Last mod.: 2026-12-16
 ]]
 
 local add_separator = request('!.concepts.path_name.add_separator')
@@ -11,21 +11,17 @@ local add_to_list = request('!.concepts.list.add_item')
 local sort = table.sort
 
 return
-  function(PathNames, base_dir)
+  function(pathnames, base_dir)
     base_dir = add_separator(base_dir)
-
-    local Result = { }
-
-    for idx, file_name in ipairs(PathNames) do
+    local result = { }
+    for idx, file_name in ipairs(pathnames) do
       local cleaned_file_name = remove_prefix(file_name, base_dir)
       if (cleaned_file_name ~= '') then
-        add_to_list(Result, cleaned_file_name)
+        add_to_list(result, cleaned_file_name)
       end
     end
-
-    sort(Result)
-
-    return Result
+    sort(result)
+    return result
   end
 
 --[[
