@@ -1,26 +1,44 @@
-local file_exists = request('exists')
+-- Generate file name that does not exist
 
+--[[
+  Author: Martin Eden
+  Last mod.: 2026-12-16
+]]
+
+--[[
+  Contract
+
+  Returns pathname for file in current directory that does not exist.
+  On fail: returns nil.
+]]
+
+local random = math.random
+local str_format = string.format
+local file_exists = request('exists')
 local max_num_tries = 10
 
 return
   function()
-    -- do return os.tmpname() end --(1)
     local result
     local num_tries = 0
-    repeat
-      result = ('%010d.tmp'):format(math.random(2 ^ 32))
+    while true do
+      result = str_format('%03d.tmp', random(999))
       num_tries = num_tries + 1
-      if (num_tries > max_num_tries) then
-        error('Too many tries to generate file name. Possibly due same math.randomseed. Stopped.')
-      end
-    until not file_exists(result)
+      if not file_exists(result) then break end
+      if (num_tries > max_num_tries) then return end
+    end
     return result
   end
 
 --[[
-  [1]
-    os.tmpname() is not used because in my case /tmp is really
-    partition in memory. So it does not solve problem when I have
-    data structure occupying 80% of RAM and write raw data to file
-    which is 40% of RAM.
+  Why not "return os.tmpname()" ?
+
+  Pathname from os.tmpname() is in /tmp. Which is in memory.
+  So it does not solve case when data structure occupies 80% of RAM
+  and raw file data is 40% of RAM.
+]]
+
+--[[
+  2017
+  2026-12-16
 ]]
