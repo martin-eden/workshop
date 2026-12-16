@@ -2,7 +2,7 @@
 
 --[[
   Author: Martin Eden
-  Last mod.: 2026-12-13
+  Last mod.: 2026-12-16
 ]]
 
 --[[
@@ -20,10 +20,23 @@
       0+ [s/t] -- item
     2 [?t] -- options
       margin [?i] -- max line width
+
+  Output
+
+    [s] -- string with formatted text
 ]]
 
 --[[
-  Contract
+  That's core part of Graphviz formatter
+
+  It's used programmatically, code is preparing data structure,
+  not meat.
+
+  We really tried simpler variants for interface.
+]]
+
+--[[
+  Example
 
     It's hard to write readably in generic form. We'll use examples.
 
