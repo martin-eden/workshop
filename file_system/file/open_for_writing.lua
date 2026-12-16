@@ -2,16 +2,15 @@
 
 --[[
   Author: Martin Eden
-  Last mod.: 2026-09-14
+  Last mod.: 2026-12-16
 ]]
 
 --[[
-  If there is error opening file -- explodes. Else returns file object.
+  On error explodes. Else returns file object.
 ]]
 
 local open_file = request('open')
 
--- Export:
 return
   function(pathname)
     return open_file(pathname, 'w+b')
