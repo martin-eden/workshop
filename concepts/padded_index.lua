@@ -2,13 +2,20 @@
 
 --[[
   Author: Martin Eden
-  Last mod.: 2026-11-09
+  Last mod.: 2026-12-16
 ]]
 
 --[[
   Data storage format
 
-    [s] -- zero-padding format string
+    1 [s] -- zero-padding format string
+]]
+
+--[[
+  It just stores entry like '%03d' in a separate table.
+
+  Makes sense when your number width is data-dependent.
+  Else just use fixed string.
 ]]
 
 local to_string
