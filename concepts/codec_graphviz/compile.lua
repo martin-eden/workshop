@@ -2,7 +2,7 @@
 
 --[[
   Author: Martin Eden
-  Last mod.: 2026-12-10
+  Last mod.: 2026-12-17
 ]]
 
 local stack = { }
@@ -58,6 +58,7 @@ local group_end =
 
 -- local t2s = request('!.convert.table_to_str')
 local merge_attrs = request('merge_attrs')
+local merge_graph_attrs = request('merge_graph_attrs')
 local format_settings =
   {
     ['graph_shell'] =
@@ -95,9 +96,11 @@ return
       "[a1 = v1] [a2 = v2]". We want to merge it to one list:
       "[a1 = v1, a2 = v2]".
     ]]
-    -- print(t2s(ast))
 
     merge_attrs(ast)
+    merge_graph_attrs(ast)
+
+    -- print(t2s(ast))
 
     local at_visit =
       function(node)
