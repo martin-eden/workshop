@@ -2,7 +2,7 @@
 
 --[[
   Author: Martin Eden
-  Last mod.: 2026-12-14
+  Last mod.: 2026-12-17
 ]]
 
 --[[
@@ -72,6 +72,7 @@ do
     end
 end
 local str_gsub = string.gsub
+local escape_invalid_utf8 = request('quote_string.escape_invalid_utf8')
 
 return
   function(str)
@@ -115,6 +116,7 @@ return
         if quote_control then
           str = str_gsub(str, '[%c]', quote_char_func)
         end
+        str = escape_invalid_utf8(str)
       end
 
       return quote_char .. str .. quote_char
