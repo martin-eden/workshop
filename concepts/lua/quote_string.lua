@@ -14,9 +14,6 @@
   amount of "="'s determined in situ.
 ]]
 
-local bin_entities_lengths_map =
-  { [1] = true, [2] = true, [4] = true, [8] = true }
-
 local single_quote_code
 local double_quote_code
 local backslash_code
@@ -96,28 +93,13 @@ return
     else
       local quote_char = determine_fixed_quote_char(used_chars_map)
 
-      local quote_all = false
-      local quote_control = false
+      str = str_gsub(str, backslash, backslash .. backslash)
+      str = str_gsub(str, quote_char, backslash .. quote_char)
 
       if str_has_messy_control_chars then
-        if bin_entities_lengths_map[#str] then
-          quote_all = true
-        else
-          quote_control = true
-        end
+        str = str_gsub(str, '[%c]', quote_char_func)
       end
-
-      if quote_all then
-        str = str_gsub(str, '.', quote_char_func)
-      else
-        str = str_gsub(str, backslash, backslash .. backslash)
-        str = str_gsub(str, quote_char, backslash .. quote_char)
-
-        if quote_control then
-          str = str_gsub(str, '[%c]', quote_char_func)
-        end
-        str = escape_invalid_utf8(str)
-      end
+      str = escape_invalid_utf8(str)
 
       return quote_char .. str .. quote_char
     end
@@ -127,6 +109,6 @@ return
   2016 #
   2017 #
   2024 #
-  2026 # # #
-  2026-10-22
+  2026 # # # #
+  2026-12-17
 ]]
